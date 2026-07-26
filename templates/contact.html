@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Contact Findora{% endblock %}
+{% block content %}
+<section class="section" style="padding-top:4rem;">
+  <div class="container">
+    <div class="row justify-content-center text-center mb-5">
+      <div class="col-lg-7">
+        <h1 class="section-title">Get in touch</h1>
+        <p class="section-subtitle mx-auto">Questions, feedback, or partnership ideas — we'd love to hear from you.</p>
+      </div>
+    </div>
+
+    <div class="row g-4 justify-content-center">
+      <div class="col-lg-5">
+        <div class="card-findora">
+          <form method="post">
+            <div class="mb-3">
+              <label class="form-label">Full Name</label>
+              <input type="text" class="form-control" name="name" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Email Address</label>
+              <input type="email" class="form-control" name="email" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Message</label>
+              <textarea class="form-control" name="message" rows="4" required></textarea>
+            </div>
+            <button type="submit" class="btn btn-coral w-100">Send Message</button>
+          </form>
+        </div>
+      </div>
+      <div class="col-lg-4">
+        <div class="card-findora h-100">
+          <h5 class="mb-3">Contact Information</h5>
+          <p class="mb-3"><i class="fa-solid fa-envelope me-2" style="color:var(--coral)"></i>support@findora.com</p>
+          <p class="mb-3"><i class="fa-solid fa-phone me-2" style="color:var(--coral)"></i>+91 98765 43210</p>
+          <p class="mb-3"><i class="fa-solid fa-location-dot me-2" style="color:var(--coral)"></i>Chennai, Tamil Nadu, India</p>
+          <div class="d-flex gap-2 mt-4">
+            <a href="#" class="btn btn-outline-findora btn-sm"><i class="fa-brands fa-instagram"></i></a>
+            <a href="#" class="btn btn-outline-findora btn-sm"><i class="fa-brands fa-twitter"></i></a>
+            <a href="#" class="btn btn-outline-findora btn-sm"><i class="fa-brands fa-linkedin"></i></a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

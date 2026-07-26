@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}My Dashboard — Findora{% endblock %}
+{% block content %}
+<section class="section" style="padding-top:3rem;">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-lg-3">
+        <div class="dash-sidebar">
+          <ul class="nav flex-column">
+            <li><a class="nav-link active" href="{{ url_for('user.dashboard') }}"><i class="fa-solid fa-gauge"></i> Dashboard</a></li>
+            <li><a class="nav-link" href="{{ url_for('user.favorites') }}"><i class="fa-solid fa-heart"></i> Favorites</a></li>
+            <li><a class="nav-link" href="{{ url_for('user.profile') }}"><i class="fa-solid fa-id-badge"></i> Profile</a></li>
+            <li><a class="nav-link" href="{{ url_for('main.home') }}"><i class="fa-solid fa-house"></i> Back to Site</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="col-lg-9">
+        <h2 class="mb-1">Welcome back, {{ session.full_name.split(' ')[0] }} 👋</h2>
+        <p class="text-muted-custom mb-4">Here's a quick look at your Findora activity.</p>
+
+        <div class="row g-4 mb-4">
+          <div class="col-md-6">
+            <div class="stat-card">
+              <div class="icon-box" style="background:var(--grad-coral);"><i class="fa-solid fa-heart"></i></div>
+              <h3 class="mb-0">{{ favorites|length }}</h3>
+              <p class="text-muted-custom small mb-0">Saved Favorites</p>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="stat-card">
+              <div class="icon-box" style="background:var(--teal);"><i class="fa-solid fa-star"></i></div>
+              <h3 class="mb-0">{{ session.role|capitalize }}</h3>
+              <p class="text-muted-custom small mb-0">Account Type</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="card-findora">
+          <h5 class="mb-3">Your Recent Favorites</h5>
+          <div class="row g-3">
+            {% for biz in favorites[:3] %}
+            <div class="col-md-4">
+              <div class="business-card">
+                <img src="{{ url_for('static', filename=biz.cover_image) if biz.cover_image else 'https://images.unsplash.com/photo-1521737604893-d14cc237f11d?w=400' }}" class="business-card-img" style="height:120px;" alt="{{ biz.name }}">
+                <div class="business-card-body">
+                  <h6 class="mb-1"><a href="{{ url_for('main.business_details', business_id=biz.id) }}" class="text-dark">{{ biz.name }}</a></h6>
+                  <span class="badge-category-tag">{{ biz.category_name }}</span>
+                </div>
+              </div>
+            </div>
+            {% else %}
+            <p class="text-muted-custom">You haven't saved any businesses yet. <a href="{{ url_for('main.home') }}">Explore now</a>.</p>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

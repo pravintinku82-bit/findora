@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Findora - Discover Local Businesses{% endblock %}</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+  <!-- Bootstrap 5 -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Font Awesome -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+  <!-- Leaflet -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css" />
+
+  <!-- Findora Styles -->
+  <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+
+  <!-- Loading Screen -->
+  <div id="loading-screen">
+    <div class="loader-pin"></div>
+  </div>
+
+  <!-- Navbar -->
+  <nav class="navbar navbar-expand-lg navbar-findora">
+    <div class="container">
+      <a class="navbar-brand brand-mark" href="{{ url_for('main.home') }}">
+        <span class="pin-dot"></span>Findora
+      </a>
+      <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navMain">
+        <i class="fa-solid fa-bars"></i>
+      </button>
+      <div class="collapse navbar-collapse" id="navMain">
+        <ul class="navbar-nav mx-auto">
+          <li class="nav-item"><a class="nav-link nav-link-custom" href="{{ url_for('main.home') }}">Home</a></li>
+          <li class="nav-item"><a class="nav-link nav-link-custom" href="{{ url_for('main.categories') }}">Categories</a></li>
+          <li class="nav-item"><a class="nav-link nav-link-custom" href="{{ url_for('main.about') }}">About</a></li>
+          <li class="nav-item"><a class="nav-link nav-link-custom" href="{{ url_for('main.contact') }}">Contact</a></li>
+        </ul>
+        <div class="d-flex align-items-center gap-2">
+          <button class="theme-toggle-btn" id="theme-toggle" type="button" title="Toggle dark mode">
+            <i class="fa-solid fa-moon"></i>
+          </button>
+
+          {% if session.user_id %}
+            <div class="dropdown">
+              <button class="btn btn-outline-findora dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                <i class="fa-solid fa-circle-user me-1"></i>{{ session.full_name.split(' ')[0] }}
+              </button>
+              <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+                {% if session.role == 'admin' %}
+                  <li><a class="dropdown-item" href="{{ url_for('admin.dashboard') }}"><i class="fa-solid fa-gauge me-2"></i>Admin Dashboard</a></li>
+                {% elif session.role == 'owner' %}
+                  <li><a class="dropdown-item" href="{{ url_for('owner.dashboard') }}"><i class="fa-solid fa-gauge me-2"></i>Owner Dashboard</a></li>
+                {% else %}
+                  <li><a class="dropdown-item" href="{{ url_for('user.dashboard') }}"><i class="fa-solid fa-gauge me-2"></i>Dashboard</a></li>
+                  <li><a class="dropdown-item" href="{{ url_for('user.favorites') }}"><i class="fa-solid fa-heart me-2"></i>Favorites</a></li>
+                {% endif %}
+                <li><a class="dropdown-item" href="{{ url_for('user.profile') }}"><i class="fa-solid fa-id-badge me-2"></i>Profile</a></li>
+                <li><hr class="dropdown-divider"></li>
+                <li><a class="dropdown-item text-danger" href="{{ url_for('auth.logout') }}"><i class="fa-solid fa-right-from-bracket me-2"></i>Logout</a></li>
+              </ul>
+            </div>
+          {% else %}
+            <a href="{{ url_for('auth.login') }}" class="btn btn-outline-findora">Log In</a>
+            <a href="{{ url_for('auth.register') }}" class="btn btn-coral">Sign Up</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Toasts (flash messages) -->
+  <div class="toast-container position-fixed top-0 end-0 p-3">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}
+        <div class="toast align-items-center border-0 shadow-lg" role="alert">
+          <div class="d-flex">
+            <div class="toast-body">
+              {% if category == 'success' %}<i class="fa-solid fa-circle-check text-success me-2"></i>{% endif %}
+              {% if category == 'danger' %}<i class="fa-solid fa-circle-exclamation text-danger me-2"></i>{% endif %}
+              {% if category == 'warning' %}<i class="fa-solid fa-triangle-exclamation text-warning me-2"></i>{% endif %}
+              {% if category == 'info' %}<i class="fa-solid fa-circle-info text-info me-2"></i>{% endif %}
+              {{ message }}
+            </div>
+            <button type="button" class="btn-close me-2 m-auto" data-bs-dismiss="toast"></button>
+          </div>
+        </div>
+      {% endfor %}
+    {% endwith %}
+  </div>
+
+  <!-- Page Content -->
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer-findora">
+    <div class="container">
+      <div class="row g-4">
+        <div class="col-md-4">
+          <a href="{{ url_for('main.home') }}" class="brand-mark text-white mb-3 d-inline-flex">
+            <span class="pin-dot"></span>Findora
+          </a>
+          <p class="text-secondary small">Findora helps you discover trusted local businesses near you — from cafes to clinics — backed by real reviews from your neighborhood.</p>
+        </div>
+        <div class="col-md-2 col-6">
+          <h5>Explore</h5>
+          <ul class="list-unstyled">
+            <li class="mb-2"><a href="{{ url_for('main.home') }}">Home</a></li>
+            <li class="mb-2"><a href="{{ url_for('main.categories') }}">Categories</a></li>
+            <li class="mb-2"><a href="{{ url_for('main.search') }}">Search</a></li>
+          </ul>
+        </div>
+        <div class="col-md-2 col-6">
+          <h5>Company</h5>
+          <ul class="list-unstyled">
+            <li class="mb-2"><a href="{{ url_for('main.about') }}">About</a></li>
+            <li class="mb-2"><a href="{{ url_for('main.contact') }}">Contact</a></li>
+          </ul>
+        </div>
+        <div class="col-md-4">
+          <h5>For Business Owners</h5>
+          <p class="text-secondary small">Own a local business? List it on Findora and reach customers nearby.</p>
+          <a href="{{ url_for('auth.register') }}" class="btn btn-coral btn-sm">List Your Business</a>
+        </div>
+      </div>
+      <div class="footer-bottom text-center">
+        &copy; {{ 2026 }} Findora. Built as a BCA Final Year Mini Project.
+      </div>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.3/chart.umd.min.js"></script>
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  {% block extra_scripts %}{% endblock %}
+</body>
+</html>

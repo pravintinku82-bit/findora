@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard — Findora{% endblock %}
+{% block content %}
+<section class="section" style="padding-top:3rem;">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-lg-3">
+        <div class="dash-sidebar">
+          <ul class="nav flex-column">
+            <li><a class="nav-link active" href="{{ url_for('admin.dashboard') }}"><i class="fa-solid fa-gauge"></i> Dashboard</a></li>
+            <li><a class="nav-link" href="{{ url_for('admin.manage_users') }}"><i class="fa-solid fa-users"></i> Manage Users</a></li>
+            <li><a class="nav-link" href="{{ url_for('admin.manage_businesses') }}"><i class="fa-solid fa-store"></i> Manage Businesses</a></li>
+            <li><a class="nav-link" href="{{ url_for('admin.manage_categories') }}"><i class="fa-solid fa-tags"></i> Categories</a></li>
+            <li><a class="nav-link" href="{{ url_for('main.home') }}"><i class="fa-solid fa-house"></i> Back to Site</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="col-lg-9">
+        <h2 class="mb-1">Admin Overview</h2>
+        <p class="text-muted-custom mb-4">Platform-wide stats and pending actions.</p>
+
+        <div class="row g-4 mb-4">
+          <div class="col-md-3 col-6">
+            <div class="stat-card">
+              <div class="icon-box" style="background:var(--teal);"><i class="fa-solid fa-users"></i></div>
+              <h3 class="mb-0">{{ stats.total_users }}</h3>
+              <p class="text-muted-custom small mb-0">Total Users</p>
+            </div>
+          </div>
+          <div class="col-md-3 col-6">
+            <div class="stat-card">
+              <div class="icon-box" style="background:var(--grad-coral);"><i class="fa-solid fa-store"></i></div>
+              <h3 class="mb-0">{{ stats.total_businesses }}</h3>
+              <p class="text-muted-custom small mb-0">Total Businesses</p>
+            </div>
+          </div>
+          <div class="col-md-3 col-6">
+            <div class="stat-card">
+              <div class="icon-box" style="background:#e8a33d;"><i class="fa-solid fa-hourglass-half"></i></div>
+              <h3 class="mb-0">{{ stats.pending_businesses }}</h3>
+              <p class="text-muted-custom small mb-0">Pending Approval</p>
+            </div>
+          </div>
+          <div class="col-md-3 col-6">
+            <div class="stat-card">
+              <div class="icon-box" style="background:#1f6f64;"><i class="fa-solid fa-circle-check"></i></div>
+              <h3 class="mb-0">{{ stats.approved_businesses }}</h3>
+              <p class="text-muted-custom small mb-0">Approved</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="card-findora mb-4">
+          <h5 class="mb-3">Business Status Breakdown</h5>
+          <canvas id="statusChart" height="90"></canvas>
+        </div>
+
+        <div class="card-findora">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="mb-0">Recent Listings</h5>
+            <a href="{{ url_for('admin.manage_businesses') }}" class="btn btn-sm btn-outline-findora">View All</a>
+          </div>
+          <div class="table-responsive">
+            <table class="table table-findora align-middle">
+              <thead><tr><th>Business</th><th>Category</th><th>Status</th><th>Owner</th></tr></thead>
+              <tbody>
+                {% for biz in recent_businesses %}
+                <tr>
+                  <td>{{ biz.name }}</td>
+                  <td>{{ biz.category_name }}</td>
+                  <td><span class="status-badge status-{{ biz.status }}">{{ biz.status|capitalize }}</span></td>
+                  <td>{{ biz.owner_id }}</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="4" class="text-center text-muted-custom py-3">No businesses yet.</td></tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  const ctx = document.getElementById('statusChart');
+  new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: ['Pending', 'Approved', 'Total'],
+      datasets: [{
+        label: 'Businesses',
+        data: [{{ stats.pending_businesses }}, {{ stats.approved_businesses }}, {{ stats.total_businesses }}],
+        backgroundColor: ['#e8a33d', '#1f6f64', '#ff5a3c'],
+        borderRadius: 8
+      }]
+    },
+    options: {
+      plugins: { legend: { display: false } },
+      scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+    }
+  });
+</script>
+{% endblock %}

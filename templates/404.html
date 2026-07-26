@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Page Not Found — Findora{% endblock %}
+{% block content %}
+<section class="error-page">
+  <div class="container text-center">
+    <div class="error-pin"><span>!</span></div>
+    <h1 class="section-title">Looks like this pin dropped off the map.</h1>
+    <p class="section-subtitle mx-auto">The page you're looking for doesn't exist or may have been moved.</p>
+    <a href="{{ url_for('main.home') }}" class="btn btn-coral">
+      <i class="fa-solid fa-house me-1"></i> Back to Home
+    </a>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Sign Up — Findora{% endblock %}
+{% block content %}
+<div class="auth-wrapper">
+  <div class="container">
+    <div class="auth-card reveal active" style="max-width:520px;">
+      <div class="text-center mb-4">
+        <a href="{{ url_for('main.home') }}" class="brand-mark justify-content-center mb-2"><span class="pin-dot"></span>Findora</a>
+        <h4 class="mb-1">Create your account</h4>
+        <p class="text-muted-custom small">Join Findora to discover or list local businesses.</p>
+      </div>
+      <form method="post">
+        <div class="role-toggle">
+          <input type="radio" id="role-user" name="role" value="user" checked>
+          <label for="role-user"><i class="fa-solid fa-user me-1"></i> I'm a Customer</label>
+          <input type="radio" id="role-owner" name="role" value="owner">
+          <label for="role-owner"><i class="fa-solid fa-store me-1"></i> I'm a Business Owner</label>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Full Name</label>
+          <input type="text" name="full_name" class="form-control" placeholder="John Doe" required>
+        </div>
+        <div class="row">
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Email Address</label>
+            <input type="email" name="email" class="form-control" placeholder="you@example.com" required>
+          </div>
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Phone Number</label>
+            <input type="text" name="phone" class="form-control" placeholder="98765 43210">
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Password</label>
+            <input type="password" name="password" class="form-control" placeholder="Min. 6 characters" required>
+          </div>
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Confirm Password</label>
+            <input type="password" name="confirm_password" class="form-control" placeholder="Re-enter password" required>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-coral w-100 mb-3">Create Account</button>
+        <p class="text-center text-muted-custom small mb-0">
+          Already have an account? <a href="{{ url_for('auth.login') }}" style="color:var(--coral); font-weight:600;">Log in</a>
+        </p>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

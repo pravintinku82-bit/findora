@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}My Profile — Findora{% endblock %}
+{% block content %}
+<section class="section" style="padding-top:3rem;">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-lg-3">
+        <div class="dash-sidebar">
+          <ul class="nav flex-column">
+            {% if session.role == 'admin' %}
+              <li><a class="nav-link" href="{{ url_for('admin.dashboard') }}"><i class="fa-solid fa-gauge"></i> Dashboard</a></li>
+            {% elif session.role == 'owner' %}
+              <li><a class="nav-link" href="{{ url_for('owner.dashboard') }}"><i class="fa-solid fa-gauge"></i> Dashboard</a></li>
+            {% else %}
+              <li><a class="nav-link" href="{{ url_for('user.dashboard') }}"><i class="fa-solid fa-gauge"></i> Dashboard</a></li>
+              <li><a class="nav-link" href="{{ url_for('user.favorites') }}"><i class="fa-solid fa-heart"></i> Favorites</a></li>
+            {% endif %}
+            <li><a class="nav-link active" href="{{ url_for('user.profile') }}"><i class="fa-solid fa-id-badge"></i> Profile</a></li>
+            <li><a class="nav-link" href="{{ url_for('main.home') }}"><i class="fa-solid fa-house"></i> Back to Site</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="col-lg-9">
+        <h2 class="mb-4">My Profile</h2>
+        <div class="card-findora" style="max-width:560px;">
+          <div class="text-center mb-4">
+            <img src="{{ url_for('static', filename=user.profile_image) if user.profile_image else 'https://api.dicebear.com/7.x/initials/svg?seed=' + user.full_name }}"
+                 class="rounded-circle" style="width:96px; height:96px; object-fit:cover; border:3px solid var(--paper);" alt="Profile">
+          </div>
+          <form method="post" enctype="multipart/form-data">
+            <div class="mb-3">
+              <label class="form-label">Full Name</label>
+              <input type="text" name="full_name" class="form-control" value="{{ user.full_name }}" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Email Address</label>
+              <input type="email" class="form-control" value="{{ user.email }}" disabled>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Phone Number</label>
+              <input type="text" name="phone" class="form-control" value="{{ user.phone or '' }}">
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Profile Photo</label>
+              <input type="file" name="profile_image" class="form-control" accept="image/*">
+            </div>
+            <button type="submit" class="btn btn-coral">Save Changes</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

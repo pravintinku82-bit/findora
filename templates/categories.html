@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Browse Categories — Findora{% endblock %}
+{% block content %}
+<section class="section" style="padding-top:4rem;">
+  <div class="container">
+    <div class="text-center mb-5">
+      <h1 class="section-title">Browse by category</h1>
+      <p class="section-subtitle mx-auto">Every corner of your neighborhood, organized.</p>
+    </div>
+    <div class="row g-4">
+      {% for cat in categories %}
+      <div class="col-6 col-md-4 col-lg-3">
+        <a href="{{ url_for('main.search', category=cat.id) }}" class="text-decoration-none">
+          <div class="category-pin-card reveal">
+            <div class="category-pin-icon"><i class="fa-solid {{ cat.icon }}"></i></div>
+            <h6 class="mb-1" style="color:var(--ink)">{{ cat.name }}</h6>
+            <p class="text-muted-custom small mb-1">{{ cat.description or "" }}</p>
+            <span class="category-count">{{ cat.business_count }} listed</span>
+          </div>
+        </a>
+      </div>
+      {% else %}
+      <div class="col-12 text-center text-muted-custom py-5">No categories available yet.</div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

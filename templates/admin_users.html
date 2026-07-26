@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Manage Users — Findora Admin{% endblock %}
+{% block content %}
+<section class="section" style="padding-top:3rem;">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-lg-3">
+        <div class="dash-sidebar">
+          <ul class="nav flex-column">
+            <li><a class="nav-link" href="{{ url_for('admin.dashboard') }}"><i class="fa-solid fa-gauge"></i> Dashboard</a></li>
+            <li><a class="nav-link active" href="{{ url_for('admin.manage_users') }}"><i class="fa-solid fa-users"></i> Manage Users</a></li>
+            <li><a class="nav-link" href="{{ url_for('admin.manage_businesses') }}"><i class="fa-solid fa-store"></i> Manage Businesses</a></li>
+            <li><a class="nav-link" href="{{ url_for('admin.manage_categories') }}"><i class="fa-solid fa-tags"></i> Categories</a></li>
+            <li><a class="nav-link" href="{{ url_for('main.home') }}"><i class="fa-solid fa-house"></i> Back to Site</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="col-lg-9">
+        <h2 class="mb-4">Manage Users</h2>
+        <div class="card-findora">
+          <div class="table-responsive">
+            <table class="table table-findora align-middle">
+              <thead>
+                <tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Joined</th><th>Actions</th></tr>
+              </thead>
+              <tbody>
+                {% for u in users %}
+                <tr>
+                  <td>{{ u.full_name }}</td>
+                  <td>{{ u.email }}</td>
+                  <td><span class="badge-category-tag">{{ u.role|capitalize }}</span></td>
+                  <td>
+                    <span class="status-badge {{ 'status-approved' if u.is_active else 'status-rejected' }}">
+                      {{ 'Active' if u.is_active else 'Disabled' }}
+                    </span>
+                  </td>
+                  <td class="text-muted-custom small">{{ u.created_at.strftime('%d %b %Y') if u.created_at else '' }}</td>
+                  <td>
+                    <div class="d-flex gap-2">
+                      <form method="post" action="{{ url_for('admin.toggle_user', user_id=u.id) }}">
+                        <button class="btn btn-sm btn-outline-findora">{{ 'Disable' if u.is_active else 'Enable' }}</button>
+                      </form>
+                      {% if u.role != 'admin' %}
+                      <form method="post" action="{{ url_for('admin.delete_user', user_id=u.id) }}" onsubmit="return confirm('Delete this user permanently?');">
+                        <button class="btn btn-sm btn-outline-findora text-danger"><i class="fa-solid fa-trash"></i></button>
+                      </form>
+                      {% endif %}
+                    </div>
+                  </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="6" class="text-center text-muted-custom py-4">No users found.</td></tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
