@@ -1,0 +1,5 @@
+.hero {
+    background:
+        linear-gradient(rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0.55)),
+        url("/static/images/https://i.pinimg.com/736x/f2/a6/3e/f2a63e0b03a091623100e16e6019a3a5.jpg") center/cover no-repeat;
+}
