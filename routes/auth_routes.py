@@ -41,7 +41,13 @@ def register():
             flash("An account with this email already exists.", "danger")
             return redirect(url_for("auth.register"))
 
-        user_id = User.create(full_name, email, password, role=role, phone=phone)
+        user_id = User.create(
+            full_name,
+            email,
+            password,
+            role=role,
+            phone=phone
+        )
 
         # Auto login after registration
         session["user_id"] = user_id
@@ -49,7 +55,12 @@ def register():
         session["role"] = role
 
         flash("Account created successfully! Welcome to Findora.", "success")
-        return redirect(url_for("user.dashboard") if role == "user" else url_for("owner.dashboard"))
+
+        return redirect(
+            url_for("user.dashboard")
+            if role == "user"
+            else url_for("owner.dashboard")
+        )
 
     return render_template("register.html")
 
@@ -60,26 +71,38 @@ def login():
         email = request.form.get("email", "").strip().lower()
         password = request.form.get("password", "")
 
+        # Find user by email
         user = User.find_by_email(email)
 
-        if not user or not User.verify_password(user["password_hash"], password):
-            flash("Invalid email or password.", "danger")
+        # DEBUG 1: User lookup
+        if not user:
+            flash("DEBUG: USER NOT FOUND", "danger")
             return redirect(url_for("auth.login"))
 
+        # DEBUG 2: Password verification
+        if not User.verify_password(user["password_hash"], password):
+            flash("DEBUG: PASSWORD FAILED", "danger")
+            return redirect(url_for("auth.login"))
+
+        # DEBUG 3: Account status
         if not user["is_active"]:
-            flash("Your account has been disabled. Please contact support.", "danger")
+            flash("DEBUG: USER INACTIVE", "danger")
             return redirect(url_for("auth.login"))
 
+        # Login successful
         session["user_id"] = user["id"]
         session["full_name"] = user["full_name"]
         session["role"] = user["role"]
 
         flash(f"Welcome back, {user['full_name']}!", "success")
 
+        # Redirect based on role
         if user["role"] == "admin":
             return redirect(url_for("admin.dashboard"))
+
         elif user["role"] == "owner":
             return redirect(url_for("owner.dashboard"))
+
         else:
             return redirect(url_for("user.dashboard"))
 
