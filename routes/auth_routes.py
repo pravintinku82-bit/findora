@@ -6,6 +6,7 @@ via create_admin.py for security.
 """
 
 from flask import Blueprint, render_template, request, redirect, url_for, session, flash
+from database.db import get_db
 from models.user import User
 
 auth_bp = Blueprint("auth", __name__)
@@ -73,6 +74,20 @@ def login():
 
         # Find user by email
         user = User.find_by_email(email)
+
+        # Production database debugging
+        db = get_db()
+
+        with db.cursor() as cur:
+            cur.execute("SELECT DATABASE() AS db_name")
+            db_info = cur.fetchone()
+
+            cur.execute("SELECT COUNT(*) AS total FROM users")
+            user_count = cur.fetchone()
+
+        print("DEBUG DATABASE:", db_info["db_name"])
+        print("DEBUG USERS COUNT:", user_count["total"])
+        print("DEBUG LOGIN EMAIL:", email)
 
         # DEBUG 1: User lookup
         if not user:
