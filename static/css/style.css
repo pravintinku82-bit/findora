@@ -550,6 +550,18 @@ a { text-decoration: none; color: var(--teal); }
 [data-theme="dark"] .testimonial-card {
   box-shadow: var(--shadow-sm);
 }
+/* Business/card titles: catches Bootstrap defaults (.card-title, h5/h6,
+   .text-dark, .text-body) that don't consume our --ink token and were
+   rendering near-invisible dark-gray text on dark card surfaces. */
+[data-theme="dark"] .business-card-body h5,
+[data-theme="dark"] .business-card-body h6,
+[data-theme="dark"] .business-card-body .card-title,
+[data-theme="dark"] .category-pin-card h5,
+[data-theme="dark"] .category-pin-card h6,
+[data-theme="dark"] .text-dark,
+[data-theme="dark"] .text-body {
+  color: var(--ink) !important;
+}
 
 /* ---- Dashboard sidebar: readable hover/active state ---- */
 [data-theme="dark"] .dash-sidebar .nav-link.active,
