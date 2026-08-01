@@ -39,14 +39,36 @@
   --font-mono: "JetBrains Mono", monospace;
 }
 
-/* Dark mode tokens */
+/* Dark mode tokens — premium Apple + Notion + GitHub inspired palette */
 [data-theme="dark"] {
-  --ink: #eef2ee;
-  --ink-soft: #cdd6cf;
-  --paper: #0e1a17;
-  --paper-raised: #16261f;
-  --line: #24352c;
-  --muted: #93a098;
+  /* Core surfaces */
+  --ink: #FFFFFF;          /* primary text */
+  --ink-soft: #CBD5E1;     /* secondary text */
+  --paper: #0B1120;        /* page background — rich dark navy, not black */
+  --paper-raised: #111827; /* card / raised surface */
+  --line: #374151;         /* borders */
+  --muted: #94A3B8;        /* tertiary / muted text */
+
+  /* Accents — kept close to brand coral/gold but tuned for dark contrast */
+  --coral: #FF6B4A;        /* accent */
+  --coral-deep: #FF8B72;   /* lighter coral for on-dark legibility */
+  --gold: #F59E0B;         /* hover accent */
+  --teal: #5EEAD4;         /* brightened for legibility on dark surfaces */
+
+  /* Semantic aliases used by the dark-mode extension rules below */
+  --accent: #FF6B4A;
+  --accent-hover: #F59E0B;
+  --link: #E5E7EB;
+  --surface-overlay: #1A2333;  /* elevated hover / active surface */
+  --surface-deep: #070B14;     /* deepest layer, e.g. footer */
+
+  /* Gradient stays vivid on dark backgrounds */
+  --grad-coral: linear-gradient(135deg, #FF6B4A 0%, #F59E0B 100%);
+
+  /* Softer, glow-aware shadows for dark surfaces */
+  --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 107, 74, 0.04);
+  --shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.55), 0 0 40px rgba(255, 107, 74, 0.06);
 }
 
 * { box-sizing: border-box; }
@@ -101,7 +123,7 @@ a { text-decoration: none; color: var(--teal); }
   position: sticky; top: 0; z-index: 1000;
   transition: background 0.3s ease;
 }
-[data-theme="dark"] .navbar-findora { background: rgba(14, 26, 23, 0.85); }
+[data-theme="dark"] .navbar-findora { background: rgba(11, 17, 32, 0.85); }
 
 .brand-mark {
   font-family: var(--font-display);
@@ -427,4 +449,224 @@ a { text-decoration: none; color: var(--teal); }
 
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; }
+}
+
+/* ================================================================
+   DARK MODE — PREMIUM ENHANCEMENT LAYER
+   Everything below only ever fires under [data-theme="dark"].
+   Light mode above is completely untouched. These rules exist to:
+     1) fix real contrast bugs (--ink was double-booked as both text
+        color and solid dark-surface color, which breaks the moment
+        --ink flips to white in dark mode — see stats/footer/loader/
+        outline-button/role-toggle below), and
+     2) add the requested Apple/Notion/GitHub-grade polish: richer
+        surfaces, better hovers, glow-aware shadows, and coverage for
+        Bootstrap primitives (dropdowns, badges, tables, modals) that
+        this file doesn't explicitly style yet.
+   ================================================================ */
+
+/* ---- Fix: components that used var(--ink) as a SOLID BACKGROUND.
+   In light mode --ink is dark, so this worked by accident. In dark
+   mode --ink is now white, which made these backgrounds invisible or
+   turned text white-on-white. Restoring correct dark surfaces here. ---- */
+
+[data-theme="dark"] #loading-screen {
+  background: var(--paper);
+}
+
+[data-theme="dark"] .stats-section {
+  background: linear-gradient(135deg, #0B1120 0%, #111827 100%);
+  color: #FFFFFF;
+}
+
+[data-theme="dark"] .footer-findora {
+  background: var(--surface-deep);
+}
+
+[data-theme="dark"] .footer-findora a:hover {
+  color: var(--accent-hover);
+}
+
+[data-theme="dark"] .btn-outline-findora {
+  color: var(--ink);
+  border-color: var(--line);
+}
+[data-theme="dark"] .btn-outline-findora:hover {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+[data-theme="dark"] .role-toggle input:checked + label {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+/* ---- Links: use the requested link color, brighten on hover ---- */
+[data-theme="dark"] a {
+  color: var(--link);
+}
+[data-theme="dark"] a:hover {
+  color: var(--accent-hover);
+}
+
+/* ---- Navbar polish ---- */
+[data-theme="dark"] .nav-link-custom:hover {
+  background: var(--surface-overlay);
+  color: var(--accent-hover) !important;
+}
+[data-theme="dark"] .theme-toggle-btn {
+  background: var(--surface-overlay);
+  border-color: var(--line);
+}
+
+/* ---- Hero: extra depth without touching the shared gradient ---- */
+[data-theme="dark"] .hero-section {
+  box-shadow: inset 0 -80px 120px -60px rgba(0, 0, 0, 0.55);
+}
+[data-theme="dark"] .search-glass {
+  background: rgba(255, 255, 255, 0.07);
+  border-color: rgba(255, 255, 255, 0.14);
+}
+
+/* ---- Cards: subtle glow-on-hover instead of flat elevation ---- */
+[data-theme="dark"] .category-pin-card:hover {
+  border-color: var(--accent);
+  box-shadow: var(--shadow-md);
+}
+[data-theme="dark"] .business-card:hover {
+  box-shadow: var(--shadow-lg);
+}
+[data-theme="dark"] .business-card-img {
+  background: linear-gradient(135deg, #1f2937, #111827);
+}
+[data-theme="dark"] .business-rating-badge {
+  background: rgba(11, 17, 32, 0.85);
+}
+[data-theme="dark"] .badge-category-tag {
+  background: rgba(94, 234, 212, 0.12);
+}
+[data-theme="dark"] .testimonial-card {
+  box-shadow: var(--shadow-sm);
+}
+
+/* ---- Dashboard sidebar: readable hover/active state ---- */
+[data-theme="dark"] .dash-sidebar .nav-link.active,
+[data-theme="dark"] .dash-sidebar .nav-link:hover {
+  background: var(--surface-overlay);
+  color: var(--accent-hover);
+}
+
+/* ---- Tables: header separation + safety net for Bootstrap's
+   default table borders/text, which live outside this file ---- */
+[data-theme="dark"] .table-findora thead {
+  background: var(--surface-overlay);
+}
+[data-theme="dark"] .table-findora,
+[data-theme="dark"] .table-findora td,
+[data-theme="dark"] .table-findora th {
+  color: var(--ink);
+  border-color: var(--line);
+}
+[data-theme="dark"] .table-findora tbody tr:hover {
+  background: rgba(255, 255, 255, 0.03);
+}
+
+/* ---- Status badges: brighten for legibility on dark surfaces ---- */
+[data-theme="dark"] .status-approved {
+  background: rgba(94, 234, 212, 0.14);
+  color: var(--teal);
+}
+[data-theme="dark"] .status-pending {
+  background: rgba(245, 158, 11, 0.16);
+  color: var(--gold);
+}
+[data-theme="dark"] .status-rejected {
+  background: rgba(255, 107, 74, 0.16);
+  color: var(--coral-deep);
+}
+
+/* ---- Forms: focus ring, placeholders, star rating visibility ---- */
+[data-theme="dark"] .form-control:focus,
+[data-theme="dark"] .form-select:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(255, 107, 74, 0.25);
+}
+[data-theme="dark"] .form-control::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+[data-theme="dark"] .star-rating-input label {
+  color: #4B5563; /* lighter than --line so unset stars stay visible on dark cards */
+}
+
+/* ---- Bootstrap primitives this file doesn't style directly:
+   dropdowns, badges, modals, pagination — commonly used alongside
+   these custom classes, so they get the same treatment. ---- */
+[data-theme="dark"] .dropdown-menu {
+  background: var(--paper-raised);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-md);
+}
+[data-theme="dark"] .dropdown-item {
+  color: var(--ink-soft);
+}
+[data-theme="dark"] .dropdown-item:hover,
+[data-theme="dark"] .dropdown-item:focus {
+  background: var(--surface-overlay);
+  color: var(--ink);
+}
+[data-theme="dark"] .dropdown-divider {
+  border-color: var(--line);
+}
+[data-theme="dark"] .badge {
+  color: #fff;
+}
+[data-theme="dark"] .modal-content {
+  background: var(--paper-raised);
+  border: 1px solid var(--line);
+  color: var(--ink);
+}
+[data-theme="dark"] .modal-header,
+[data-theme="dark"] .modal-footer {
+  border-color: var(--line);
+}
+[data-theme="dark"] .toast {
+  background: var(--paper-raised);
+  border: 1px solid var(--line);
+  color: var(--ink);
+}
+[data-theme="dark"] .page-link {
+  background: var(--paper-raised);
+  border-color: var(--line);
+  color: var(--ink-soft);
+}
+[data-theme="dark"] .page-link:hover {
+  background: var(--surface-overlay);
+  color: var(--ink);
+}
+[data-theme="dark"] .page-item.active .page-link {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+/* ---- Scrollbar + selection: small premium touches, no layout impact ---- */
+[data-theme="dark"] ::-webkit-scrollbar {
+  width: 10px; height: 10px;
+}
+[data-theme="dark"] ::-webkit-scrollbar-track {
+  background: var(--paper);
+}
+[data-theme="dark"] ::-webkit-scrollbar-thumb {
+  background: var(--line);
+  border-radius: 10px;
+}
+[data-theme="dark"] ::-webkit-scrollbar-thumb:hover {
+  background: var(--accent);
+}
+[data-theme="dark"] ::selection {
+  background: rgba(255, 107, 74, 0.35);
+  color: #fff;
 }
