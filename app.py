@@ -4,6 +4,8 @@ Main application entrypoint. Wires together config, database,
 blueprints, and template-global helpers.
 """
 
+import cloudinary
+
 from flask import Flask
 from config import Config
 from database.db import init_app as init_db
@@ -20,6 +22,14 @@ from routes.admin_routes import admin_bp
 def create_app():
     app = Flask(__name__)
     app.config.from_object(Config)
+
+    # Cloudinary Configuration
+    cloudinary.config(
+        cloud_name=app.config["CLOUDINARY_CLOUD_NAME"],
+        api_key=app.config["CLOUDINARY_API_KEY"],
+        api_secret=app.config["CLOUDINARY_API_SECRET"],
+        secure=True
+    )
 
     # Database
     init_db(app)
@@ -39,5 +49,10 @@ def create_app():
 
 app = create_app()
 
+
 if __name__ == "__main__":
-    app.run(debug=True, host="0.0.0.0", port=5000)
+    app.run(
+        debug=True,
+        host="0.0.0.0",
+        port=5000
+    )

@@ -1,46 +1,519 @@
 {% extends "base.html" %}
-{% block title %}My Favorites — Findora{% endblock %}
+{% block title %}Findora — Discover Trusted Local Businesses Near You{% endblock %}
+
 {% block content %}
-<section class="section" style="padding-top:3rem;">
-  <div class="container">
-    <div class="row g-4">
-      <div class="col-lg-3">
-        <div class="dash-sidebar">
-          <ul class="nav flex-column">
-            <li><a class="nav-link" href="{{ url_for('user.dashboard') }}"><i class="fa-solid fa-gauge"></i> Dashboard</a></li>
-            <li><a class="nav-link active" href="{{ url_for('user.favorites') }}"><i class="fa-solid fa-heart"></i> Favorites</a></li>
-            <li><a class="nav-link" href="{{ url_for('user.profile') }}"><i class="fa-solid fa-id-badge"></i> Profile</a></li>
-            <li><a class="nav-link" href="{{ url_for('main.home') }}"><i class="fa-solid fa-house"></i> Back to Site</a></li>
-          </ul>
-        </div>
-      </div>
-      <div class="col-lg-9">
-        <h2 class="mb-4">Your Favorite Businesses</h2>
-        <div class="row g-4">
-          {% for biz in favorites %}
-          <div class="col-md-6 col-lg-4">
-            <div class="business-card">
-              <form method="post" action="{{ url_for('user.toggle_favorite', business_id=biz.id) }}">
-                <button class="favorite-heart-btn" type="submit" title="Remove from favorites"><i class="fa-solid fa-heart"></i></button>
-              </form>
-              <img src="{{ url_for('static', filename=biz.cover_image) if biz.cover_image else 'https://images.unsplash.com/photo-1521737604893-d14cc237f11d?w=400' }}" class="business-card-img" alt="{{ biz.name }}">
-              <div class="business-card-body">
-                <span class="badge-category-tag">{{ biz.category_name }}</span>
-                <h5 class="mb-1"><a href="{{ url_for('main.business_details', business_id=biz.id) }}" class="text-dark">{{ biz.name }}</a></h5>
-                <p class="text-muted-custom small mb-2"><i class="fa-solid fa-location-dot me-1"></i>{{ biz.city or biz.address }}</p>
-                <a href="{{ url_for('main.business_details', business_id=biz.id) }}" class="btn btn-outline-findora btn-sm w-100">View Details</a>
-              </div>
-            </div>
-          </div>
-          {% else %}
-          <div class="col-12 text-center text-muted-custom py-5">
-            <i class="fa-solid fa-heart-crack fa-2x mb-3"></i>
-            <p>No favorites yet. <a href="{{ url_for('main.home') }}">Start exploring</a>.</p>
-          </div>
-          {% endfor %}
-        </div>
+
+<!-- ===== HERO ===== -->
+<section class="hero-section">
+  <div class="container hero-content">
+
+    <div class="row justify-content-center text-center">
+      <div class="col-lg-8">
+
+        <span class="hero-eyebrow">
+          <i class="fa-solid fa-location-dot"></i>
+          Now live in your neighborhood
+        </span>
+
+        <h1 class="hero-title">
+          Find the local spots<br>
+          <em>worth your time.</em>
+        </h1>
+
+        <p class="hero-subtitle mx-auto">
+          Findora surfaces trusted cafes, clinics, repair shops, and more —
+          rated by real people near you, not ads.
+        </p>
+
       </div>
     </div>
+
+    <div class="row justify-content-center">
+      <div class="col-lg-9">
+
+        <form action="{{ url_for('main.search') }}" method="get" class="search-glass">
+
+          <div class="row g-2">
+
+            <div class="col-md-5">
+              <input
+                type="text"
+                name="q"
+                class="form-control"
+                placeholder="Search businesses, e.g. 'dentist' or 'cafe'"
+              >
+            </div>
+
+            <div class="col-md-3">
+              <select name="category" class="form-select">
+                <option value="">All Categories</option>
+
+                {% for cat in categories %}
+                  <option value="{{ cat.id }}">{{ cat.name }}</option>
+                {% endfor %}
+
+              </select>
+            </div>
+
+            <div class="col-md-2">
+              <input
+                type="text"
+                name="city"
+                class="form-control"
+                placeholder="City"
+              >
+            </div>
+
+            <div class="col-md-2">
+              <button type="submit" class="btn btn-coral w-100">
+                <i class="fa-solid fa-magnifying-glass me-1"></i>
+                Search
+              </button>
+            </div>
+
+          </div>
+
+        </form>
+
+      </div>
+    </div>
+
   </div>
 </section>
+
+
+<!-- ===== CATEGORIES ===== -->
+<section class="section">
+  <div class="container">
+
+    <div class="d-flex justify-content-between align-items-end flex-wrap">
+
+      <div>
+        <h2 class="section-title reveal">
+          Browse by category
+        </h2>
+
+        <p class="section-subtitle reveal">
+          Whatever you're looking for, there's a corner of Findora for it.
+        </p>
+      </div>
+
+      <a
+        href="{{ url_for('main.categories') }}"
+        class="btn btn-outline-findora mb-4 reveal"
+      >
+        View All
+      </a>
+
+    </div>
+
+    <div class="row g-4">
+
+      {% for cat in categories[:8] %}
+
+      <div class="col-6 col-md-3">
+
+        <a
+          href="{{ url_for('main.search', category=cat.id) }}"
+          class="text-decoration-none"
+        >
+
+          <div class="category-pin-card reveal">
+
+            <div class="category-pin-icon">
+              <i class="fa-solid {{ cat.icon }}"></i>
+            </div>
+
+            <h6 class="mb-1" style="color:var(--ink)">
+              {{ cat.name }}
+            </h6>
+
+            <span class="category-count">
+              {{ cat.business_count }} listed
+            </span>
+
+          </div>
+
+        </a>
+
+      </div>
+
+      {% endfor %}
+
+    </div>
+
+  </div>
+</section>
+
+
+<!-- ===== FEATURED BUSINESSES ===== -->
+<section
+  class="section"
+  style="background: var(--paper-raised);"
+>
+
+  <div class="container">
+
+    <h2 class="section-title reveal">
+      Featured this week
+    </h2>
+
+    <p class="section-subtitle reveal">
+      Hand-picked local favorites, curated by the Findora team.
+    </p>
+
+    <div class="row g-4">
+
+      {% for biz in featured %}
+
+      <div class="col-md-6 col-lg-4">
+
+        <div class="business-card reveal">
+
+          {% if session.role == 'user' %}
+
+          <form
+            method="post"
+            action="{{ url_for('user.toggle_favorite', business_id=biz.id) }}"
+          >
+
+            <button
+              class="favorite-heart-btn"
+              type="submit"
+            >
+              <i class="fa-solid fa-heart"></i>
+            </button>
+
+          </form>
+
+          {% endif %}
+
+
+          <div class="business-rating-badge">
+            <i class="fa-solid fa-star"></i>
+            {{ "%.1f"|format(biz.avg_rating) }}
+          </div>
+
+
+          <!-- CLOUDINARY IMAGE -->
+          <img
+            src="{{ biz.cover_image if biz.cover_image else 'https://images.unsplash.com/photo-1521737604893-d14cc237f11d?w=600' }}"
+            class="business-card-img"
+            alt="{{ biz.name }}"
+          >
+
+
+          <div class="business-card-body">
+
+            <span class="badge-category-tag">
+              {{ biz.category_name }}
+            </span>
+
+            <h5 class="mb-1">
+              <a
+                href="{{ url_for('main.business_details', business_id=biz.id) }}"
+                class="text-dark"
+              >
+                {{ biz.name }}
+              </a>
+            </h5>
+
+            <p class="text-muted-custom small mb-2">
+              <i class="fa-solid fa-location-dot me-1"></i>
+              {{ biz.city or biz.address }}
+            </p>
+
+            <a
+              href="{{ url_for('main.business_details', business_id=biz.id) }}"
+              class="btn btn-outline-findora btn-sm w-100"
+            >
+              View Details
+            </a>
+
+          </div>
+
+        </div>
+
+      </div>
+
+      {% else %}
+
+      <div class="col-12 text-center text-muted-custom py-4">
+        No featured businesses yet — check back soon!
+      </div>
+
+      {% endfor %}
+
+    </div>
+
+  </div>
+
+</section>
+
+
+<!-- ===== POPULAR BUSINESSES ===== -->
+<section class="section">
+
+  <div class="container">
+
+    <h2 class="section-title reveal">
+      Popular near you
+    </h2>
+
+    <p class="section-subtitle reveal">
+      Highest-rated businesses loved by the Findora community.
+    </p>
+
+    <div class="row g-4">
+
+      {% for biz in popular %}
+
+      <div class="col-md-6 col-lg-4">
+
+        <div class="business-card reveal">
+
+          <div class="business-rating-badge">
+            <i class="fa-solid fa-star"></i>
+            {{ "%.1f"|format(biz.avg_rating) }}
+          </div>
+
+
+          <!-- CLOUDINARY IMAGE -->
+          <img
+            src="{{ biz.cover_image if biz.cover_image else 'https://images.unsplash.com/photo-1521737604893-d14cc237f11d?w=600' }}"
+            class="business-card-img"
+            alt="{{ biz.name }}"
+          >
+
+
+          <div class="business-card-body">
+
+            <span class="badge-category-tag">
+              {{ biz.category_name }}
+            </span>
+
+            <h5 class="mb-1">
+              <a
+                href="{{ url_for('main.business_details', business_id=biz.id) }}"
+                class="text-dark"
+              >
+                {{ biz.name }}
+              </a>
+            </h5>
+
+            <p class="text-muted-custom small mb-2">
+              <i class="fa-solid fa-location-dot me-1"></i>
+              {{ biz.city or biz.address }}
+            </p>
+
+            <a
+              href="{{ url_for('main.business_details', business_id=biz.id) }}"
+              class="btn btn-outline-findora btn-sm w-100"
+            >
+              View Details
+            </a>
+
+          </div>
+
+        </div>
+
+      </div>
+
+      {% else %}
+
+      <div class="col-12 text-center text-muted-custom py-4">
+        No businesses yet — be the first to list one!
+      </div>
+
+      {% endfor %}
+
+    </div>
+
+  </div>
+
+</section>
+
+
+<!-- ===== STATS ===== -->
+<section class="stats-section section">
+
+  <div class="container">
+
+    <div class="row text-center g-4">
+
+      <div class="col-6 col-md-3">
+
+        <div class="stat-number">
+          {{ stats.businesses }}+
+        </div>
+
+        <div class="stat-label">
+          Businesses Listed
+        </div>
+
+      </div>
+
+
+      <div class="col-6 col-md-3">
+
+        <div class="stat-number">
+          {{ stats.users }}+
+        </div>
+
+        <div class="stat-label">
+          Happy Users
+        </div>
+
+      </div>
+
+
+      <div class="col-6 col-md-3">
+
+        <div class="stat-number">
+          {{ stats.categories }}
+        </div>
+
+        <div class="stat-label">
+          Categories
+        </div>
+
+      </div>
+
+
+      <div class="col-6 col-md-3">
+
+        <div class="stat-number">
+          24/7
+        </div>
+
+        <div class="stat-label">
+          Always Discoverable
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</section>
+
+
+<!-- ===== TESTIMONIALS ===== -->
+<section
+  class="section"
+  style="background: var(--paper-raised);"
+>
+
+  <div class="container">
+
+    <h2 class="section-title reveal">
+      What our community says
+    </h2>
+
+    <p class="section-subtitle reveal">
+      Real feedback from people who found their new favorite spot on Findora.
+    </p>
+
+
+    <div class="row g-4">
+
+
+      <!-- TESTIMONIAL 1 -->
+      <div class="col-md-4">
+
+        <div class="testimonial-card reveal">
+
+          <p class="testimonial-quote">
+            "I found a fantastic tailor two streets from my house that I never knew existed. Findora made it effortless."
+          </p>
+
+          <div class="testimonial-author">
+
+            <div class="testimonial-avatar">
+              R
+            </div>
+
+            <div>
+              <strong>Riya Sharma</strong>
+
+              <div class="text-muted-custom small">
+                Chennai
+              </div>
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+
+      <!-- TESTIMONIAL 2 -->
+      <div class="col-md-4">
+
+        <div class="testimonial-card reveal">
+
+          <p class="testimonial-quote">
+            "Listing my cafe on Findora brought in genuine walk-in customers within the first week. Simple and effective."
+          </p>
+
+          <div class="testimonial-author">
+
+            <div class="testimonial-avatar">
+              A
+            </div>
+
+            <div>
+              <strong>Arjun Mehta</strong>
+
+              <div class="text-muted-custom small">
+                Business Owner
+              </div>
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+
+      <!-- TESTIMONIAL 3 -->
+      <div class="col-md-4">
+
+        <div class="testimonial-card reveal">
+
+          <p class="testimonial-quote">
+            "The reviews feel honest — not the usual inflated five-star spam. I trust Findora before I trust a random search."
+          </p>
+
+          <div class="testimonial-author">
+
+            <div class="testimonial-avatar">
+              S
+            </div>
+
+            <div>
+              <strong>Sneha Iyer</strong>
+
+              <div class="text-muted-custom small">
+                Bengaluru
+              </div>
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+
+    </div>
+
+  </div>
+
+</section>
+
+
 {% endblock %}

@@ -1,105 +1,325 @@
 {% extends "base.html" %}
+
 {% block title %}{{ business.name }} — Findora{% endblock %}
+
 {% block content %}
+
 <section class="section" style="padding-top:3rem;">
+
   <div class="container">
 
-    <img src="{{ url_for('static', filename=business.cover_image) if business.cover_image else 'https://images.unsplash.com/photo-1521737604893-d14cc237f11d?w=1200' }}"
-         class="w-100 mb-4" style="height:340px; object-fit:cover; border-radius:var(--r-lg);" alt="{{ business.name }}">
+    <!-- BUSINESS COVER IMAGE -->
+    <img
+      src="{{ business.cover_image if business.cover_image else 'https://images.unsplash.com/photo-1521737604893-d14cc237f11d?w=1200' }}"
+      class="w-100 mb-4"
+      style="height:340px; object-fit:cover; border-radius:var(--r-lg);"
+      alt="{{ business.name }}"
+    >
 
     <div class="row g-4">
+
+      <!-- ================= LEFT COLUMN ================= -->
       <div class="col-lg-8">
-        <span class="badge-category-tag"><i class="fa-solid {{ business.category_icon }} me-1"></i>{{ business.category_name }}</span>
+
+        <span class="badge-category-tag">
+          <i class="fa-solid {{ business.category_icon }} me-1"></i>
+          {{ business.category_name }}
+        </span>
+
         <div class="d-flex justify-content-between align-items-start flex-wrap mt-2">
-          <h1 class="mb-2">{{ business.name }}</h1>
+
+          <h1 class="mb-2">
+            {{ business.name }}
+          </h1>
+
           {% if session.role == 'user' %}
-          <form method="post" action="{{ url_for('user.toggle_favorite', business_id=business.id) }}">
-            <button class="btn {{ 'btn-coral' if is_fav else 'btn-outline-findora' }} btn-sm">
-              <i class="fa-solid fa-heart me-1"></i>{{ 'Saved' if is_fav else 'Save' }}
+
+          <form
+            method="post"
+            action="{{ url_for('user.toggle_favorite', business_id=business.id) }}"
+          >
+
+            <button
+              class="btn {{ 'btn-coral' if is_fav else 'btn-outline-findora' }} btn-sm"
+            >
+              <i class="fa-solid fa-heart me-1"></i>
+              {{ 'Saved' if is_fav else 'Save' }}
             </button>
+
           </form>
+
           {% endif %}
-        </div>
-        <p class="text-muted-custom mb-4"><i class="fa-solid fa-location-dot me-1"></i>{{ business.address }}, {{ business.city }}</p>
 
+        </div>
+
+        <p class="text-muted-custom mb-4">
+          <i class="fa-solid fa-location-dot me-1"></i>
+          {{ business.address }}, {{ business.city }}
+        </p>
+
+
+        <!-- ABOUT -->
         <div class="card-findora mb-4">
-          <h5 class="mb-3">About</h5>
-          <p class="text-muted-custom">{{ business.description or "No description provided yet." }}</p>
+
+          <h5 class="mb-3">
+            About
+          </h5>
+
+          <p class="text-muted-custom">
+            {{ business.description or "No description provided yet." }}
+          </p>
+
         </div>
 
+
+        <!-- LOCATION MAP -->
         {% if business.latitude and business.longitude %}
+
         <div class="card-findora mb-4">
-          <h5 class="mb-3">Location</h5>
+
+          <h5 class="mb-3">
+            Location
+          </h5>
+
           <div id="map-container"></div>
+
         </div>
+
         {% endif %}
 
+
+        <!-- REVIEWS -->
         <div class="card-findora">
+
           <div class="d-flex justify-content-between align-items-center mb-3">
-            <h5 class="mb-0">Reviews ({{ reviews|length }})</h5>
-            <span class="badge-category-tag"><i class="fa-solid fa-star me-1"></i>{{ "%.1f"|format(rating_summary.avg_rating) }} average</span>
+
+            <h5 class="mb-0">
+              Reviews ({{ reviews|length }})
+            </h5>
+
+            <span class="badge-category-tag">
+              <i class="fa-solid fa-star me-1"></i>
+              {{ "%.1f"|format(rating_summary.avg_rating) }} average
+            </span>
+
           </div>
 
+
+          <!-- ADD REVIEW -->
           {% if session.role == 'user' %}
-          <form method="post" action="{{ url_for('user.add_review', business_id=business.id) }}" class="mb-4 pb-4" style="border-bottom:1px solid var(--line);">
-            <label class="form-label">Your Rating</label>
+
+          <form
+            method="post"
+            action="{{ url_for('user.add_review', business_id=business.id) }}"
+            class="mb-4 pb-4"
+            style="border-bottom:1px solid var(--line);"
+          >
+
+            <label class="form-label">
+              Your Rating
+            </label>
+
             <div class="star-rating-input mb-2">
+
               {% for i in range(5, 0, -1) %}
-                <input type="radio" id="star{{ i }}" name="rating" value="{{ i }}" {% if i == 5 %}checked{% endif %}>
-                <label for="star{{ i }}" data-value="{{ i }}"><i class="fa-solid fa-star"></i></label>
+
+                <input
+                  type="radio"
+                  id="star{{ i }}"
+                  name="rating"
+                  value="{{ i }}"
+                  {% if i == 5 %}checked{% endif %}
+                >
+
+                <label
+                  for="star{{ i }}"
+                  data-value="{{ i }}"
+                >
+                  <i class="fa-solid fa-star"></i>
+                </label>
+
               {% endfor %}
+
             </div>
-            <textarea name="comment" class="form-control mb-3" rows="3" placeholder="Share your experience..." required></textarea>
-            <button type="submit" class="btn btn-coral btn-sm">Submit Review</button>
+
+            <textarea
+              name="comment"
+              class="form-control mb-3"
+              rows="3"
+              placeholder="Share your experience..."
+              required
+            ></textarea>
+
+            <button
+              type="submit"
+              class="btn btn-coral btn-sm"
+            >
+              Submit Review
+            </button>
+
           </form>
+
           {% endif %}
 
+
+          <!-- EXISTING REVIEWS -->
           {% for review in reviews %}
-          <div class="mb-3 pb-3" style="border-bottom:1px solid var(--line);">
+
+          <div
+            class="mb-3 pb-3"
+            style="border-bottom:1px solid var(--line);"
+          >
+
             <div class="d-flex justify-content-between">
+
               <div class="testimonial-author mt-0">
-                <div class="testimonial-avatar">{{ review.full_name[0] }}</div>
-                <div>
-                  <strong>{{ review.full_name }}</strong>
-                  <div class="text-muted-custom small">
-                    {% for i in range(review.rating) %}<i class="fa-solid fa-star" style="color:var(--gold); font-size:0.75rem;"></i>{% endfor %}
-                  </div>
+
+                <div class="testimonial-avatar">
+                  {{ review.full_name[0] }}
                 </div>
+
+                <div>
+
+                  <strong>
+                    {{ review.full_name }}
+                  </strong>
+
+                  <div class="text-muted-custom small">
+
+                    {% for i in range(review.rating) %}
+
+                      <i
+                        class="fa-solid fa-star"
+                        style="color:var(--gold); font-size:0.75rem;"
+                      ></i>
+
+                    {% endfor %}
+
+                  </div>
+
+                </div>
+
               </div>
+
             </div>
-            <p class="text-muted-custom mt-2 mb-0">{{ review.comment }}</p>
+
+            <p class="text-muted-custom mt-2 mb-0">
+              {{ review.comment }}
+            </p>
+
           </div>
+
           {% else %}
-          <p class="text-muted-custom">No reviews yet. Be the first to share your experience!</p>
+
+          <p class="text-muted-custom">
+            No reviews yet. Be the first to share your experience!
+          </p>
+
           {% endfor %}
+
         </div>
+
       </div>
 
+
+      <!-- ================= RIGHT COLUMN ================= -->
       <div class="col-lg-4">
+
         <div class="card-findora">
-          <h5 class="mb-3">Business Info</h5>
-          <p class="mb-3"><i class="fa-solid fa-phone me-2" style="color:var(--coral)"></i>{{ business.phone or "Not provided" }}</p>
-          <p class="mb-3"><i class="fa-solid fa-envelope me-2" style="color:var(--coral)"></i>{{ business.email or "Not provided" }}</p>
+
+          <h5 class="mb-3">
+            Business Info
+          </h5>
+
+          <p class="mb-3">
+            <i
+              class="fa-solid fa-phone me-2"
+              style="color:var(--coral)"
+            ></i>
+            {{ business.phone or "Not provided" }}
+          </p>
+
+          <p class="mb-3">
+            <i
+              class="fa-solid fa-envelope me-2"
+              style="color:var(--coral)"
+            ></i>
+            {{ business.email or "Not provided" }}
+          </p>
+
           {% if business.website %}
-          <p class="mb-3"><i class="fa-solid fa-globe me-2" style="color:var(--coral)"></i><a href="{{ business.website }}" target="_blank">{{ business.website }}</a></p>
+
+          <p class="mb-3">
+
+            <i
+              class="fa-solid fa-globe me-2"
+              style="color:var(--coral)"
+            ></i>
+
+            <a
+              href="{{ business.website }}"
+              target="_blank"
+            >
+              {{ business.website }}
+            </a>
+
+          </p>
+
           {% endif %}
-          <p class="mb-0"><i class="fa-solid fa-clock me-2" style="color:var(--coral)"></i>{{ business.opening_hours or "Hours not specified" }}</p>
+
+          <p class="mb-0">
+
+            <i
+              class="fa-solid fa-clock me-2"
+              style="color:var(--coral)"
+            ></i>
+
+            {{ business.opening_hours or "Hours not specified" }}
+
+          </p>
+
         </div>
+
       </div>
+
     </div>
+
   </div>
+
 </section>
 
+
+<!-- ================= MAP SCRIPT ================= -->
+
 {% if business.latitude and business.longitude %}
+
 {% block extra_scripts %}
+
 <script>
-  const map = L.map('map-container').setView([{{ business.latitude }}, {{ business.longitude }}], 15);
-  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    attribution: '&copy; OpenStreetMap contributors'
-  }).addTo(map);
-  L.marker([{{ business.latitude }}, {{ business.longitude }}]).addTo(map)
-    .bindPopup("{{ business.name }}").openPopup();
+
+  const map = L.map('map-container').setView(
+    [{{ business.latitude }}, {{ business.longitude }}],
+    15
+  );
+
+  L.tileLayer(
+    'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+    {
+      attribution: '&copy; OpenStreetMap contributors'
+    }
+  ).addTo(map);
+
+  L.marker(
+    [{{ business.latitude }}, {{ business.longitude }}]
+  )
+  .addTo(map)
+  .bindPopup("{{ business.name }}")
+  .openPopup();
+
 </script>
+
 {% endblock %}
+
 {% endif %}
+
 {% endblock %}

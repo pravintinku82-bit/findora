@@ -1,28 +1,59 @@
 {% extends "base.html" %}
 {% block title %}Owner Dashboard — Findora{% endblock %}
+
 {% block content %}
 <section class="section" style="padding-top:3rem;">
   <div class="container">
     <div class="row g-4">
+
       <div class="col-lg-3">
         <div class="dash-sidebar">
           <ul class="nav flex-column">
-            <li><a class="nav-link active" href="{{ url_for('owner.dashboard') }}"><i class="fa-solid fa-gauge"></i> My Businesses</a></li>
-            <li><a class="nav-link" href="{{ url_for('owner.add_business') }}"><i class="fa-solid fa-plus"></i> Add Business</a></li>
-            <li><a class="nav-link" href="{{ url_for('user.profile') }}"><i class="fa-solid fa-id-badge"></i> Profile</a></li>
-            <li><a class="nav-link" href="{{ url_for('main.home') }}"><i class="fa-solid fa-house"></i> Back to Site</a></li>
+
+            <li>
+              <a class="nav-link active" href="{{ url_for('owner.dashboard') }}">
+                <i class="fa-solid fa-gauge"></i> My Businesses
+              </a>
+            </li>
+
+            <li>
+              <a class="nav-link" href="{{ url_for('owner.add_business') }}">
+                <i class="fa-solid fa-plus"></i> Add Business
+              </a>
+            </li>
+
+            <li>
+              <a class="nav-link" href="{{ url_for('user.profile') }}">
+                <i class="fa-solid fa-id-badge"></i> Profile
+              </a>
+            </li>
+
+            <li>
+              <a class="nav-link" href="{{ url_for('main.home') }}">
+                <i class="fa-solid fa-house"></i> Back to Site
+              </a>
+            </li>
+
           </ul>
         </div>
       </div>
+
       <div class="col-lg-9">
+
         <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap">
           <h2 class="mb-0">My Businesses</h2>
-          <a href="{{ url_for('owner.add_business') }}" class="btn btn-coral"><i class="fa-solid fa-plus me-1"></i>Add New Business</a>
+
+          <a href="{{ url_for('owner.add_business') }}" class="btn btn-coral">
+            <i class="fa-solid fa-plus me-1"></i>
+            Add New Business
+          </a>
         </div>
 
         <div class="card-findora">
           <div class="table-responsive">
+
             <table class="table table-findora align-middle">
+
               <thead>
                 <tr>
                   <th>Business</th>
@@ -32,39 +63,112 @@
                   <th>Actions</th>
                 </tr>
               </thead>
+
               <tbody>
+
                 {% for biz in businesses %}
+
                 <tr>
+
                   <td>
                     <div class="d-flex align-items-center gap-2">
-                      <img src="{{ url_for('static', filename=biz.cover_image) if biz.cover_image else 'https://images.unsplash.com/photo-1521737604893-d14cc237f11d?w=100' }}" style="width:44px;height:44px;object-fit:cover;border-radius:8px;">
+
+                      <!-- Business Image -->
+                      <img
+                        src="{{ biz.cover_image if biz.cover_image else 'https://images.unsplash.com/photo-1521737604893-d14cc237f11d?w=100' }}"
+                        alt="{{ biz.name }}"
+                        style="width:44px;height:44px;object-fit:cover;border-radius:8px;"
+                      >
+
                       <div>
-                        <div class="fw-semibold">{{ biz.name }}</div>
-                        <div class="text-muted-custom small">{{ biz.city }}</div>
+                        <div class="fw-semibold">
+                          {{ biz.name }}
+                        </div>
+
+                        <div class="text-muted-custom small">
+                          {{ biz.city }}
+                        </div>
                       </div>
+
                     </div>
                   </td>
-                  <td>{{ biz.category_name }}</td>
-                  <td><span class="status-badge status-{{ biz.status }}">{{ biz.status|capitalize }}</span></td>
-                  <td class="text-muted-custom small">{{ biz.created_at.strftime('%d %b %Y') if biz.created_at else '' }}</td>
+
+                  <td>
+                    {{ biz.category_name }}
+                  </td>
+
+                  <td>
+                    <span class="status-badge status-{{ biz.status }}">
+                      {{ biz.status|capitalize }}
+                    </span>
+                  </td>
+
+                  <td class="text-muted-custom small">
+                    {{ biz.created_at.strftime('%d %b %Y') if biz.created_at else '' }}
+                  </td>
+
                   <td>
                     <div class="d-flex gap-2">
-                      <a href="{{ url_for('main.business_details', business_id=biz.id) }}" class="btn btn-sm btn-outline-findora"><i class="fa-solid fa-eye"></i></a>
-                      <a href="{{ url_for('owner.edit_business', business_id=biz.id) }}" class="btn btn-sm btn-outline-findora"><i class="fa-solid fa-pen"></i></a>
-                      <form method="post" action="{{ url_for('owner.delete_business', business_id=biz.id) }}" onsubmit="return confirm('Delete this business listing?');">
-                        <button class="btn btn-sm btn-outline-findora text-danger"><i class="fa-solid fa-trash"></i></button>
+
+                      <!-- View -->
+                      <a
+                        href="{{ url_for('main.business_details', business_id=biz.id) }}"
+                        class="btn btn-sm btn-outline-findora"
+                        title="View Business"
+                      >
+                        <i class="fa-solid fa-eye"></i>
+                      </a>
+
+                      <!-- Edit -->
+                      <a
+                        href="{{ url_for('owner.edit_business', business_id=biz.id) }}"
+                        class="btn btn-sm btn-outline-findora"
+                        title="Edit Business"
+                      >
+                        <i class="fa-solid fa-pen"></i>
+                      </a>
+
+                      <!-- Delete -->
+                      <form
+                        method="post"
+                        action="{{ url_for('owner.delete_business', business_id=biz.id) }}"
+                        onsubmit="return confirm('Delete this business listing?');"
+                      >
+                        <button
+                          class="btn btn-sm btn-outline-findora text-danger"
+                          title="Delete Business"
+                        >
+                          <i class="fa-solid fa-trash"></i>
+                        </button>
                       </form>
+
                     </div>
                   </td>
+
                 </tr>
+
                 {% else %}
-                <tr><td colspan="5" class="text-center text-muted-custom py-4">You haven't listed any businesses yet.</td></tr>
+
+                <tr>
+                  <td
+                    colspan="5"
+                    class="text-center text-muted-custom py-4"
+                  >
+                    You haven't listed any businesses yet.
+                  </td>
+                </tr>
+
                 {% endfor %}
+
               </tbody>
+
             </table>
+
           </div>
         </div>
+
       </div>
+
     </div>
   </div>
 </section>

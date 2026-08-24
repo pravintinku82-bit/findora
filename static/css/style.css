@@ -679,6 +679,6 @@ a { text-decoration: none; color: var(--teal); }
   background: var(--accent);
 }
 [data-theme="dark"] ::selection {
-  background: rgba(255, 107, 74, 0.35);
+   background: rgba(255, 107, 74, 0.35);
   color: #fff;
 }
