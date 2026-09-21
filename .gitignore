@@ -1,38 +1,71 @@
+# ==============================
 # Python
+# ==============================
 __pycache__/
 *.py[cod]
 *$py.class
+*.pyo
 
+# ==============================
 # Virtual Environment
+# ==============================
 venv/
 env/
 .venv/
 
-# Environment variables / secrets
+# ==============================
+# Environment Variables / Secrets
+# ==============================
 .env
 .env.*
 !.env.example
 
+# ==============================
 # VS Code
+# ==============================
 .vscode/
 
+# ==============================
 # Flask
+# ==============================
 flask_session/
 instance/
 
-# User uploaded files
+# ==============================
+# User Uploaded Files
+# ==============================
 static/uploads/*
 !static/uploads/.gitkeep
 
-# Database local files
+# ==============================
+# Database Local Files
+# ==============================
 *.db
 *.sqlite
 *.sqlite3
 
-# OS files
+# ==============================
+# OS Files
+# ==============================
 .DS_Store
 Thumbs.db
 
+# ==============================
 # Logs
+# ==============================
 *.log
+
+# ==============================
+# Backup Files
+# ==============================
 findora_backup.sql
+
+# ==============================
+# Local Seed / Test Files
+# ==============================
+seed_*.py
+seed_images/
+check_data.py
+check_images.py
+test.jpg
+test_cloudinary.py
