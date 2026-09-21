@@ -1,10 +1,10 @@
 """
 Findora - Main Public Routes
 Home page, static pages, business search/listing, and business
-details -- accessible to guests as well as logged-in users.
+details -- business details require user login.
 """
 
-from flask import Blueprint, render_template, request, session
+from flask import Blueprint, render_template, request, session, redirect, url_for, flash
 from models.business import Business
 from models.category import Category
 from models.review import Review
@@ -51,7 +51,12 @@ def search():
     category_id = request.args.get("category") or None
     city = request.args.get("city", "").strip()
 
-    results = Business.search(keyword=keyword or None, category_id=category_id, city=city or None)
+    results = Business.search(
+        keyword=keyword or None,
+        category_id=category_id,
+        city=city or None
+    )
+
     categories = Category.get_all()
 
     return render_template(
@@ -67,12 +72,28 @@ def search():
 @main_bp.route("/categories")
 def categories():
     all_categories = Category.with_business_count()
-    return render_template("categories.html", categories=all_categories)
+
+    return render_template(
+        "categories.html",
+        categories=all_categories
+    )
 
 
 @main_bp.route("/business/<int:business_id>")
 def business_details(business_id):
+
+    # Login required to view full business details
+    if "user_id" not in session:
+        flash(
+            "Please login to view full business details.",
+            "warning"
+        )
+        return redirect(
+            url_for("auth.login", next=request.url)
+        )
+
     business = Business.find_by_id(business_id)
+
     if not business:
         return render_template("404.html"), 404
 
@@ -80,9 +101,10 @@ def business_details(business_id):
     reviews = Review.find_by_business(business_id)
     rating_summary = Review.average_rating(business_id)
 
-    is_fav = False
-    if "user_id" in session:
-        is_fav = Favorite.is_favorite(session["user_id"], business_id)
+    is_fav = Favorite.is_favorite(
+        session["user_id"],
+        business_id
+    )
 
     return render_template(
         "business_details.html",
